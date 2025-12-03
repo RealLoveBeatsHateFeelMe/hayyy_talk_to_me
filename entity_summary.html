@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ entity.display_name }} · Hayyy.talk.to.me</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f5f5f7;
+      color: #111827;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px 16px;
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid #e5e7eb;
+      backdrop-filter: blur(8px);
+    }
+    .logo {
+      position: absolute;
+      left: 16px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      font-size: 16px;
+    }
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    .entity-header-title {
+      font-size: 26px;
+      font-weight: 650;
+      margin-bottom: 4px;
+    }
+    .entity-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      font-size: 12px;
+      color: #4b5563;
+      background: #ffffff;
+    }
+    .entity-sub {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .grid-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+      margin-bottom: 26px;
+    }
+    .summary-card {
+      background: #ffffff;
+      border-radius: 18px;
+      border: 1px solid #e5e7eb;
+      padding: 16px 18px 14px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.06);
+    }
+    .summary-title {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+    .summary-score {
+      font-size: 32px;
+      font-weight: 650;
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-sub {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .section-title {
+      margin-top: 6px;
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .section-sub {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 10px;
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .comment-card {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.04);
+    }
+    .comment-main {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .comment-text {
+      font-size: 14px;
+      margin-bottom: 6px;
+      word-wrap: break-word;
+    }
+    .comment-tags {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .tag-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #4b5563;
+      font-variant-numeric: tabular-nums;
+    }
+    .tag-pill.positive {
+      background: #ecfdf3;
+      color: #166534;
+    }
+    .tag-pill.negative {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+    .comment-date {
+      font-size: 12px;
+      color: #9ca3af;
+      white-space: nowrap;
+    }
+    .empty-tip {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header class="top-nav">
+    <div class="logo">
+      <a href="{{ url_for('index') }}" style="text-decoration:none;color:inherit;">
+        Hayyy.<span style="color:#2563eb;">talk.to.me</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="page">
+    <section>
+      <div class="entity-header-title">{{ entity.display_name }}</div>
+      <div style="margin-top:4px;">
+        <span class="entity-pill">
+          {% if entity.type_key == 'course' %}
+            课程
+          {% elif entity.type_key == 'dorm' %}
+            宿舍
+          {% elif entity.type_key == 'restaurant' %}
+            餐馆
+          {% elif entity.type_key == 'person' %}
+            人物
+          {% else %}
+            {{ entity.type_key or '其它' }}
+          {% endif %}
+        </span>
+      </div>
+      <div class="entity-sub">
+        下面是到目前为止，大家对这个对象的整体「推荐 / 劝退」情况。
+      </div>
+
+      <div class="grid-summary">
+        <div class="summary-card">
+          <div class="summary-title">推荐程度</div>
+          <div class="summary-score">
+            {% if rec_avg is not none %}
+              {{ "%.1f"|format(rec_avg) }}
+            {% else %}
+              —
+            {% endif %}
+          </div>
+          <div class="summary-sub">
+            {% if rec_count %}
+              基于 {{ rec_count }} 条评分，满分 10
+            {% else %}
+              还没有人打分
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-title">不推荐程度</div>
+          <div class="summary-score">
+            {% if not_avg is not none %}
+              {{ "%.1f"|format(not_avg) }}
+            {% else %}
+              —
+            {% endif %}
+          </div>
+          <div class="summary-sub">
+            {% if not_count %}
+              基于 {{ not_count }} 条评分，满分 10
+            {% else %}
+              还没有人打分
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">公开的 comments</div>
+      <div class="section-sub">
+        只有选择「公开这条评价」的同学才会出现在这里，内容默认匿名。
+      </div>
+
+      {% if ratings %}
+        <div class="comment-list">
+          {% for r in ratings %}
+          <div class="comment-card">
+            <div class="comment-main">
+              <div class="comment-text">{{ r.comment }}</div>
+              <div class="comment-tags">
+                {# 只显示一个方向：正面/中性→推荐；负面→不推荐；mixed 取数值较大的一侧 #}
+                {% set att = r.attitude or 'neutral' %}
+                {% if att == 'negative' %}
+                  <span class="tag-pill negative">
+                    不推荐 {{ "%.1f"|format(r.not_recommend) }}
+                  </span>
+                {% elif att == 'positive' or att == 'neutral' %}
+                  <span class="tag-pill positive">
+                    推荐 {{ "%.1f"|format(r.recommend) }}
+                  </span>
+                {% else %}
+                  {% if r.recommend >= r.not_recommend %}
+                    <span class="tag-pill positive">
+                      推荐 {{ "%.1f"|format(r.recommend) }}
+                    </span>
+                  {% else %}
+                    <span class="tag-pill negative">
+                      不推荐 {{ "%.1f"|format(r.not_recommend) }}
+                    </span>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </div>
+            <div class="comment-date">
+              {{ r.created_at.date() }}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-tip">
+          还没有人选择公开具体评价。
+        </div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

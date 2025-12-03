@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hayyy.talk.to.me · 情绪 → 推荐 / 劝退</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- 样式同之前，这里是完整版本 -->
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f5f5f7;
+      color: #111827;
+    }
+    a { color: inherit; text-decoration: none; }
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px 16px;
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid #e5e7eb;
+      backdrop-filter: blur(8px);
+    }
+    .logo {
+      position: absolute;
+      left: 16px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      font-size: 16px;
+    }
+    .nav-tabs {
+      display: inline-flex;
+      gap: 8px;
+      font-size: 14px;
+      padding: 3px;
+      border-radius: 999px;
+      background: #e5e7eb66;
+    }
+    .nav-tab {
+      padding: 6px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s, color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+    .nav-tab.active {
+      background: #111827;
+      color: #f9fafb;
+      border-color: #111827;
+      transform: translateY(-1px);
+    }
+    .nav-tab.secondary {
+      background: #ffffff;
+      color: #4b5563;
+      border-color: #e5e7eb;
+    }
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+    .center-section {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .hidden { display: none !important; }
+    .card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e5e7eb;
+    }
+    .card-header { margin-bottom: 10px; }
+    .card-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      resize: vertical;
+      border-radius: 14px;
+      border: 1px solid #d1d5db;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.4;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      background: #f9fafb;
+    }
+    textarea:focus {
+      border-color: #111827;
+      box-shadow: 0 0 0 1px #11182711;
+      background: #ffffff;
+    }
+    .hint {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .examples {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .examples span {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      margin-right: 6px;
+      display: inline-block;
+      margin-top: 4px;
+      cursor: pointer;
+      background: #f9fafb;
+    }
+    .btn-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+    .btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid #111827;
+      background: #111827;
+      color: #f9fafb;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.08s, box-shadow 0.1s;
+    }
+    .btn:hover {
+      background: #000000;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+      transform: translateY(-1px);
+    }
+    .btn:active {
+      box-shadow: none;
+      transform: translateY(0);
+    }
+    .btn-outline {
+      background: #ffffff;
+      color: #111827;
+      border-color: #d1d5db;
+      box-shadow: none;
+    }
+    .btn-outline:hover {
+      background: #f3f4f6;
+      box-shadow: none;
+    }
+
+    /* 广场相关样式（略） */
+    .square-header { margin-bottom: 14px; }
+    .square-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .square-sub {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .square-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .square-row {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 8px 10px;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.04);
+    }
+    .sq-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sq-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .sq-pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+    .sq-metrics {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+    .sq-metric {
+      font-size: 11px;
+      background: #f9fafb;
+      border-radius: 999px;
+      padding: 4px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+    .sq-metric-label {
+      color: #6b7280;
+      margin-bottom: 1px;
+    }
+    .sq-metric-inner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sq-metric-value {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+    }
+    .sq-footer {
+      font-size: 11px;
+      color: #9ca3af;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sq-link {
+      font-size: 11px;
+      color: #1d4ed8;
+    }
+    .sq-stars {
+      position: relative;
+      font-size: 14px;
+      line-height: 1;
+      --star-fill: 0%;
+    }
+    .sq-stars::before {
+      content: "★★★★★";
+      color: #e5e7eb;
+    }
+    .sq-stars::after {
+      content: "★★★★★";
+      color: #fbbf24;
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: var(--star-fill);
+      overflow: hidden;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+    }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+      border: 1px solid #e5e7eb;
+      padding: 18px 18px 12px;
+      animation: pop-in 0.18s ease-out;
+    }
+    @keyframes pop-in {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .modal-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .modal-entity {
+      font-size: 13px;
+      color: #4b5563;
+      margin-bottom: 6px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+    .badge.att-positive { background: #ecfdf3; color: #166534; }
+    .badge.att-negative { background: #fef2f2; color: #b91c1c; }
+    .badge.att-mixed { background: #fef9c3; color: #92400e; }
+    .badge.att-neutral { background: #eff6ff; color: #1d4ed8; }
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 8px;
+    }
+    .slider-label-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+    .slider-label { font-weight: 500; }
+    .slider-value {
+      color: #6b7280;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      margin: 0;
+    }
+    .comment-box {
+      width: 100%;
+      min-height: 60px;
+      resize: vertical;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      padding: 8px 9px;
+      font-size: 13px;
+      background: #f9fafb;
+      outline: none;
+    }
+    .comment-box:focus {
+      border-color: #111827;
+      background: #ffffff;
+    }
+    .visibility-row {
+      font-size: 12px;
+      color: #4b5563;
+      display: flex;
+      gap: 12px;
+      margin: 6px 0 4px;
+      flex-wrap: wrap;
+    }
+    .visibility-row label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #111827;
+      color: #f9fafb;
+      font-size: 12px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
+      z-index: 50;
+      opacity: 0;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -4px);
+    }
+  </style>
+</head>
+<body>
+  <header class="top-nav">
+    <div class="logo">
+      Hayyy.<span style="color:#2563eb;">talk.to.me</span>
+    </div>
+    <div class="nav-tabs">
+      <div class="nav-tab active" data-tab="write">说点什么</div>
+      <div class="nav-tab secondary" data-tab="square">广场</div>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- 说点什么 -->
+    <section id="writeSection" class="center-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">说点什么</div>
+        </div>
+
+        <textarea
+          id="rawText"
+          placeholder="例如：胡献之真帅"
+        ></textarea>
+
+        <div class="hint">
+          一次先说一个“对象”会更准一点。
+        </div>
+
+        <div class="examples">
+          试试点一下：
+          <span data-example="胡献之真帅">胡献之真帅</span>
+        </div>
+
+        <div class="btn-row">
+          <button id="generateBtn" class="btn">生成评分</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 广场 -->
+    <section id="squareSection" class="center-section hidden">
+      <div class="square-header">
+        <div class="square-title">广场 · 已经被评价过的东西</div>
+        <div class="square-sub">
+          每一行是一个被提到过的对象（课程 / 宿舍 / 人 / 店…），显示的是“推荐程度”。
+        </div>
+      </div>
+
+      <div class="square-list" id="squareList">
+        {% for e in sample_entities %}
+        <div class="square-row" data-entity-id="{{ e.id }}">
+          <div class="sq-row-top">
+            <div class="sq-name">{{ e.display_name }}</div>
+            <div class="sq-pill">
+              {% if e.type_key == 'course' %}
+                课程
+              {% elif e.type_key == 'dorm' %}
+                宿舍
+              {% elif e.type_key == 'restaurant' %}
+                餐馆
+              {% elif e.type_key == 'person' %}
+                人物
+              {% else %}
+                {{ e.type_key or 'other' }}
+              {% endif %}
+            </div>
+          </div>
+          <div class="sq-metrics">
+            <div class="sq-metric">
+              <div class="sq-metric-label">推荐</div>
+              <div class="sq-metric-inner">
+                <span class="sq-stars" data-stars=""></span>
+                <span class="sq-metric-value" data-metric="recommend">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="sq-footer">
+            <span class="sq-count">样本：0</span>
+            <a class="sq-link" href="{{ url_for('entity_summary_page', entity_id=e.id) }}">详情 →</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  <!-- 评分弹窗 -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">AI 评分草稿</div>
+        <button id="closeModalBtn" class="btn btn-outline" style="padding:4px 10px;font-size:12px;">
+          关闭
+        </button>
+      </div>
+      <div id="modalEntity" class="modal-entity"></div>
+      <div style="margin-bottom:6px;">
+        <span id="modalTypeTag" class="badge"></span>
+        <span id="modalAttitudeTag" class="badge" style="margin-left:6px;"></span>
+      </div>
+
+      <div id="modalSliders" style="margin-top:4px;"></div>
+
+      <div style="margin-top:8px;">
+        <div style="font-size:12px;margin-bottom:4px;">
+          你刚刚说的这句话，会作为具体评价内容：
+        </div>
+        <div
+          id="originalTextBox"
+          class="comment-box"
+          style="white-space:pre-wrap;"
+        ></div>
+      </div>
+
+      <div class="visibility-row">
+        <label>
+          <input type="radio" name="visibility" value="private" checked />
+          仅自己可见（只参与统计，不在公开列表展示）
+        </label>
+        <label>
+          <input type="radio" name="visibility" value="public" />
+          公开这条评价（显示上面这句话）
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button id="cancelBtn" class="btn btn-outline">取消</button>
+        <button id="saveBtn" class="btn">保存评分</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">已保存 ✨</div>
+
+  <script>
+    // 顶部 tab 切换
+    const tabs = document.querySelectorAll(".nav-tab");
+    const writeSection = document.getElementById("writeSection");
+    const squareSection = document.getElementById("squareSection");
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const tabName = tab.getAttribute("data-tab");
+        tabs.forEach((t) => {
+          t.classList.remove("active");
+          t.classList.add("secondary");
+        });
+        tab.classList.add("active");
+        tab.classList.remove("secondary");
+
+        if (tabName === "write") {
+          writeSection.classList.remove("hidden");
+          squareSection.classList.add("hidden");
+        } else {
+          writeSection.classList.add("hidden");
+          squareSection.classList.remove("hidden");
+          loadSquareData();
+        }
+      });
+    });
+
+    // 示例点击
+    document.querySelectorAll("[data-example]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const text = el.getAttribute("data-example");
+        const textarea = document.getElementById("rawText");
+        textarea.value = text;
+        textarea.focus();
+      });
+    });
+
+    let currentDraft = null;
+
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalEntity = document.getElementById("modalEntity");
+    const modalTypeTag = document.getElementById("modalTypeTag");
+    const modalAttitudeTag = document.getElementById("modalAttitudeTag");
+    const modalSliders = document.getElementById("modalSliders");
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1400);
+    }
+
+    function openModal(draft) {
+      currentDraft = draft;
+      modalBackdrop.classList.remove("hidden");
+
+      modalEntity.textContent = draft.entity.display_name;
+
+      let typeLabel = draft.entity.type_key || "其它";
+      if (typeLabel === "course") typeLabel = "课程";
+      else if (typeLabel === "dorm") typeLabel = "宿舍";
+      else if (typeLabel === "restaurant") typeLabel = "餐馆";
+      else if (typeLabel === "person") typeLabel = "人物";
+
+      modalTypeTag.textContent = typeLabel;
+
+      const att = draft.attitude || "neutral";
+      let attText = "整体中性";
+      if (att === "positive") attText = "整体偏正面";
+      else if (att === "negative") attText = "整体偏负面";
+      else if (att === "mixed") attText = "又爱又恨";
+
+      modalAttitudeTag.textContent = attText;
+      modalAttitudeTag.className = "badge";
+      if (att === "positive") modalAttitudeTag.classList.add("att-positive");
+      else if (att === "negative") modalAttitudeTag.classList.add("att-negative");
+      else if (att === "mixed") modalAttitudeTag.classList.add("att-mixed");
+      else modalAttitudeTag.classList.add("att-neutral");
+
+      // sliders：正面/中性只显示“推荐”，负面只显示“不推荐”
+      modalSliders.innerHTML = "";
+      let slidersToRender = draft.sliders || [];
+      if (att === "negative") {
+        slidersToRender = slidersToRender.filter((s) => s.key === "not_recommend");
+      } else {
+        slidersToRender = slidersToRender.filter((s) => s.key === "recommend");
+      }
+      if (!slidersToRender.length) {
+        slidersToRender = draft.sliders || [];
+      }
+
+      slidersToRender.forEach((s) => {
+        const row = document.createElement("div");
+        row.className = "slider-row";
+
+        const labelLine = document.createElement("div");
+        labelLine.className = "slider-label-line";
+
+        const label = document.createElement("div");
+        label.className = "slider-label";
+        label.textContent = s.label;
+
+        const valueSpan = document.createElement("div");
+        valueSpan.className = "slider-value";
+        valueSpan.textContent = `${Number(s.value).toFixed(1)}/${s.max}`;
+
+        const input = document.createElement("input");
+        input.type = "range";
+        input.min = s.min;
+        input.max = s.max;
+        input.step = "0.1";
+        input.value = s.value;
+        input.dataset.key = s.key;
+        input.addEventListener("input", () => {
+          const v = parseFloat(input.value);
+          valueSpan.textContent = `${v.toFixed(1)}/${s.max}`;
+        });
+
+        labelLine.appendChild(label);
+        labelLine.appendChild(valueSpan);
+        row.appendChild(labelLine);
+        row.appendChild(input);
+        modalSliders.appendChild(row);
+      });
+
+      const origBox = document.getElementById("originalTextBox");
+      if (origBox) {
+        origBox.textContent = draft.raw_text || "";
+      }
+
+      document
+        .querySelectorAll('input[name="visibility"]')
+        .forEach((r) => (r.checked = r.value === "private"));
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.add("hidden");
+      currentDraft = null;
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.getElementById("cancelBtn").addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    // 生成评分
+    document.getElementById("generateBtn").addEventListener("click", async () => {
+      const rawText = document.getElementById("rawText").value.trim();
+      if (!rawText) {
+        alert("先随便说点什么吧～");
+        return;
+      }
+      try {
+        const res = await fetch("/api/ratings/draft", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ raw_text: rawText }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          console.error(data);
+          alert(data.error || "生成评分失败");
+          return;
+        }
+        openModal(data);
+      } catch (err) {
+        console.error(err);
+        alert("网络好像出问题了，稍后再试试～");
+      }
+    });
+
+    // 保存评分
+    document.getElementById("saveBtn").addEventListener("click", async () => {
+      if (!currentDraft) return;
+
+      const sliders = modalSliders.querySelectorAll("input[type=range]");
+      const finalScores = {};
+      sliders.forEach((input) => {
+        finalScores[input.dataset.key] = parseFloat(input.value);
+      });
+
+      const visibility = document.querySelector(
+        'input[name="visibility"]:checked'
+      ).value;
+
+      try {
+        const res = await fetch(
+          `/api/ratings/${currentDraft.rating_id}/confirm`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              final_scores: finalScores,
+              visibility: visibility,
+            }),
+          }
+        );
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          console.error(data);
+          alert(data.error || "保存失败");
+          return;
+        }
+        closeModal();
+        showToast("已保存 ✨");
+      } catch (err) {
+        console.error(err);
+        alert("网络好像断了，稍后再试试～");
+      }
+    });
+
+    // 广场数据加载
+    async function loadSquareData() {
+      const rows = document.querySelectorAll(".square-row");
+      if (!rows.length) return;
+
+      rows.forEach(async (row) => {
+        const id = row.getAttribute("data-entity-id");
+        try {
+          const res = await fetch(`/api/entities/${id}/summary`);
+          const data = await res.json();
+          if (!res.ok || data.error) {
+            console.error(data);
+            return;
+          }
+          const rec = data.recommend || {};
+          const sampleCount = data.sample_count || 0;
+
+          const recEl = row.querySelector(
+            '.sq-metric-value[data-metric="recommend"]'
+          );
+          const countEl = row.querySelector(".sq-count");
+          const starEl = row.querySelector("[data-stars]");
+
+          if (recEl) {
+            if (rec.avg != null) {
+              const v = Number(rec.avg);
+              recEl.textContent = v.toFixed(1);
+              if (starEl) {
+                const pct = Math.max(0, Math.min(100, (v / 10) * 100));
+                starEl.style.setProperty("--star-fill", pct + "%");
+              }
+            } else {
+              recEl.textContent = "—";
+              if (starEl) {
+                starEl.style.setProperty("--star-fill", "0%");
+              }
+            }
+          }
+          if (countEl) {
+            countEl.textContent = `样本：${sampleCount}`;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
