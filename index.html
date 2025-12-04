@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <title>Hayyy.talk.to.me · 情绪 → 推荐 / 劝退</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <!-- 样式同之前，这里是完整版本 -->
   <style>
     :root {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
@@ -18,6 +17,7 @@
       color: #111827;
     }
     a { color: inherit; text-decoration: none; }
+
     .top-nav {
       position: sticky;
       top: 0;
@@ -64,6 +64,7 @@
       color: #4b5563;
       border-color: #e5e7eb;
     }
+
     .page {
       max-width: 960px;
       margin: 0 auto;
@@ -74,6 +75,7 @@
       margin: 0 auto;
     }
     .hidden { display: none !important; }
+
     .card {
       background: #ffffff;
       border-radius: 18px;
@@ -87,6 +89,7 @@
       font-weight: 600;
       margin-bottom: 4px;
     }
+
     textarea {
       width: 100%;
       min-height: 180px;
@@ -163,7 +166,8 @@
       box-shadow: none;
     }
 
-    /* 广场相关样式（略） */
+    /* 广场 */
+
     .square-header { margin-bottom: 14px; }
     .square-title {
       font-size: 17px;
@@ -249,6 +253,8 @@
       font-size: 11px;
       color: #1d4ed8;
     }
+
+    /* 星星：灰底 "★★★★★" + 黄色前景，按百分比裁切 */
     .sq-stars {
       position: relative;
       font-size: 14px;
@@ -271,7 +277,8 @@
       pointer-events: none;
     }
 
-    /* Modal */
+    /* Modal 评分卡 & 公共样式 */
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -321,6 +328,7 @@
     .badge.att-negative { background: #fef2f2; color: #b91c1c; }
     .badge.att-mixed { background: #fef9c3; color: #92400e; }
     .badge.att-neutral { background: #eff6ff; color: #1d4ed8; }
+
     .slider-row {
       display: flex;
       flex-direction: column;
@@ -342,6 +350,7 @@
       width: 100%;
       margin: 0;
     }
+
     .comment-box {
       width: 100%;
       min-height: 60px;
@@ -357,6 +366,7 @@
       border-color: #111827;
       background: #ffffff;
     }
+
     .visibility-row {
       font-size: 12px;
       color: #4b5563;
@@ -371,12 +381,14 @@
       gap: 4px;
       cursor: pointer;
     }
+
     .modal-footer {
       display: flex;
       justify-content: flex-end;
       gap: 8px;
       margin-top: 4px;
     }
+
     .toast {
       position: fixed;
       bottom: 18px;
@@ -417,6 +429,16 @@
           <div class="card-title">说点什么</div>
         </div>
 
+        <!-- 新增：右上角“这是什么？” -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:4px;">
+          <button
+            id="helpLink"
+            style="border:none;background:none;padding:0;font-size:12px;color:#2563eb;cursor:pointer;"
+          >
+            这是什么？
+          </button>
+        </div>
+
         <textarea
           id="rawText"
           placeholder="例如：胡献之真帅"
@@ -437,7 +459,7 @@
       </div>
     </section>
 
-    <!-- 广场 -->
+    <!-- 广场：只显示推荐程度 + 星星 -->
     <section id="squareSection" class="center-section hidden">
       <div class="square-header">
         <div class="square-title">广场 · 已经被评价过的东西</div>
@@ -530,6 +552,40 @@
     </div>
   </div>
 
+  <!-- 新增：说明弹窗 -->
+  <div id="infoModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Hayyy 是什么？</div>
+        <button
+          id="infoCloseBtn"
+          class="btn btn-outline"
+          style="padding:4px 10px;font-size:12px;"
+        >
+          关闭
+        </button>
+      </div>
+
+      <div style="font-size:13px;line-height:1.5;margin-top:4px;margin-bottom:10px;">
+        <p style="margin:0 0 6px 0;">
+          Hayyy 是一个把情绪变成「推荐 / 不推荐」分数的小工具。
+        </p>
+        <ul style="padding-left:18px;margin:0 0 6px 0;">
+          <li style="margin-bottom:3px;">你随口说一句，比如「MGMT 30A 把我干碎了」或「胡献之真帅」。</li>
+          <li style="margin-bottom:3px;">AI 会猜你在说谁 / 什么，并给出一个推荐 / 不推荐的草稿分。</li>
+          <li style="margin-bottom:3px;">你可以拖动滑块改分，再决定要不要公开这条评价。</li>
+        </ul>
+        <p style="margin:4px 0 0 0;color:#6b7280;font-size:12px;">
+          公开的评价会出现在「广场」里，默认匿名，只展示内容和分数。
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button id="infoIKnowBtn" class="btn">知道了</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast">已保存 ✨</div>
 
   <script>
@@ -568,6 +624,35 @@
         textarea.focus();
       });
     });
+
+    // ===== 说明弹窗：打开 / 关闭 =====
+    const infoBackdrop = document.getElementById("infoModalBackdrop");
+    const infoCloseBtn = document.getElementById("infoCloseBtn");
+    const infoIKnowBtn = document.getElementById("infoIKnowBtn");
+    const helpLink = document.getElementById("helpLink");
+
+    function openInfoModal() {
+      if (infoBackdrop) infoBackdrop.classList.remove("hidden");
+    }
+
+    function closeInfoModal() {
+      if (infoBackdrop) infoBackdrop.classList.add("hidden");
+    }
+
+    if (helpLink) {
+      helpLink.addEventListener("click", openInfoModal);
+    }
+    if (infoCloseBtn) {
+      infoCloseBtn.addEventListener("click", closeInfoModal);
+    }
+    if (infoIKnowBtn) {
+      infoIKnowBtn.addEventListener("click", closeInfoModal);
+    }
+    if (infoBackdrop) {
+      infoBackdrop.addEventListener("click", (e) => {
+        if (e.target === infoBackdrop) closeInfoModal();
+      });
+    }
 
     let currentDraft = null;
 
@@ -744,7 +829,7 @@
       }
     });
 
-    // 广场数据加载
+    // 广场数据加载（每个 entity 的推荐平均值 + 星星）
     async function loadSquareData() {
       const rows = document.querySelectorAll(".square-row");
       if (!rows.length) return;
